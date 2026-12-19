@@ -1,11 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Elifba Sepeti</title>
-<meta name="claude:search" content="3-5 yaş çocuklar için Arap alfabesi harf oyunu, hayvan temalı. Harf seçme ekranındaki sepetlerden Elif'ten Ye'ye kadar bütün harflere girilir; 3D harfin noktaları sayılır, noktalar yerleştirilir, doğru harf bulunur ve parmakla yazılır. Sıcak sarı zeminli, mor harfli, resimli kitap görünümünde; seslendirme yok, yumuşak efekt sesleri ve konfeti var.">
+<meta name="claude:search" content="3-5 yaş çocuklar için Arap alfabesi harf oyunu. Harf seçme ekranındaki sepetlerden Elif'ten Ye'ye kadar 29 harfe girilir; her harf Elmanın E'si, Sepetin Se'si gibi bir resimle tanıtılır, noktalar sayılır, yerleştirilir, doğru harf bulunur ve parmakla yazılır. Sıcak sarı zeminli, mor harfli, resimli kitap görünümünde; yumuşak efekt sesleri ve konfeti var.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -204,10 +203,13 @@ h2 span{display:inline-block;font-family:var(--font-ar);font-size:1.5rem;color:v
         <svg viewBox="0 0 300 250" aria-hidden="true">
           <path id="guide" fill="none" stroke="#f3d9e6" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
           <path id="guideLine" fill="none" stroke="#c98cab" stroke-width="3" stroke-dasharray="1 11" stroke-linecap="round"/>
+          <path id="guideGlyph" fill="#f3d9e6" stroke="#c98cab" stroke-width="2" stroke-dasharray="4 6"/>
+          <defs><clipPath id="revealClip"><rect id="revealRect" x="0" y="0" width="300" height="250"/></clipPath></defs>
           <g id="guideDots"></g>
           <g class="start-pulse"><circle id="startDot" r="12" fill="#2b7d4f"/></g>
           <g id="demoLayer" opacity="0">
             <path id="demoPath" fill="none" stroke="#7b2458" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+            <path id="demoGlyph" fill="#7b2458" clip-path="url(#revealClip)"/>
             <g id="demoDots"></g>
           </g>
         </svg>
@@ -225,6 +227,7 @@ h2 span{display:inline-block;font-family:var(--font-ar);font-size:1.5rem;color:v
 <div id="confetti" aria-hidden="true"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/SVGLoader.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -256,115 +259,115 @@ const YE   = "M206 56 C 172 42, 148 74, 176 96 C 208 118, 222 152, 170 168 C 126
 const SIN  = "M250 96 C 252 128, 246 142, 234 142 C 222 142, 220 128, 220 104 C 220 128, 218 142, 205 142 C 192 142, 190 128, 190 104 C 192 150, 186 196, 130 206 C 76 214, 48 180, 52 124"; // sin / shin
 
 const LETTERS = {
-  elif:{ name:"Elif", gen:"Elif'in", glyph:"ا", title:"Elmanın Elif'i", sub:"dimdik bir çizgi · hiç noktası yok",
-    path:STRAIGHT, dots:[], theme:"apple", themeLabel:"Elma", eq:["0 nokta","1 elma"],
+  elif:{ name:"Elif", gen:"Elif'in", glyph:"ا", title:"Elmanın E'si", sub:"dimdik bir çizgi · hiç noktası yok",
+    path:STRAIGHT, dots:[], theme:"apple", themeLabel:"Elma", eq:["0 nokta", "1 elma"],
     themeLines:["Elmanın sapı dimdik, Elif gibi!"], hint:"Harfe dokun. Elmaya dokun!",
     write:"Yeşil noktadan başla, yukarıdan aşağı dümdüz çiz." },
-  be:{ name:"Be", gen:"Be'nin", glyph:"ب", title:"Balığın Be'si", sub:"bir nokta · altında",
-    path:BOWL, dots:[[150,226]], theme:"fish", themeLabel:"Balık", eq:["1 nokta","1 balık"],
-    themeLines:["Bir balık, bir nokta!"], hint:"Noktaya dokun. Balığa dokun!" },
-  te:{ name:"Te", gen:"Te'nin", glyph:"ت", title:"Tavşanın Te'si", sub:"iki nokta · üstünde",
-    path:BOWL, dots:[[124,50],[176,50]], theme:"rabbit", themeLabel:"Tavşan", eq:["2 nokta","2 kulak"],
-    themeLines:["Bir kulak","İki kulak, iki nokta!"], hint:"Noktalara dokun. Tavşana dokun!" },
-  se:{ name:"Se", gen:"Se'nin", glyph:"ث", title:"Serçenin Se'si", sub:"üç nokta · üstünde",
-    path:BOWL, dots:[[150,26],[124,64],[176,64]], theme:"sparrow", themeLabel:"Serçe yuvası", eq:["3 nokta","3 yumurta"],
-    themeLines:["Bir yumurta","İki yumurta","Üç yumurta, üç nokta!"], hint:"Noktalara dokun. Yumurtalara dokun!" },
-  cim:{ name:"Cim", gen:"Cim'in", glyph:"ج", title:"Civcivin Cim'i", sub:"bir nokta · göbeğinde",
-    path:JIM, dots:[[142,172]], theme:"chick", themeLabel:"Civciv", eq:["1 nokta","1 civciv"],
-    themeLines:["Bir civciv, bir nokta!"], hint:"Noktaya dokun. Civcive dokun!" },
-  ha:{ name:"Ha", gen:"Ha'nın", glyph:"ح", title:"Hamsterın Ha'sı", sub:"hiç noktası yok",
-    path:JIM, dots:[], theme:"hamster", themeLabel:"Hamster", eq:["0 nokta","1 hamster"],
-    themeLines:["Hamster! Ha'nın hiç noktası yok."], hint:"Harfe dokun. Hamstera dokun!" },
-  hi:{ name:"Hı", gen:"Hı'nın", glyph:"خ", title:"Horozun Hı'sı", sub:"bir nokta · üstünde",
-    path:JIM, dots:[[150,24]], theme:"rooster", themeLabel:"Horoz", eq:["1 nokta","1 ibik"],
-    themeLines:["Ü-ürü-üüü! Bir ibik, bir nokta!"], hint:"Noktaya dokun. Horoza dokun!" },
-  dal:{ name:"Dal", gen:"Dal'ın", glyph:"د", title:"Devenin Dal'ı", sub:"hiç noktası yok",
-    path:DAL, dots:[], theme:"camel", themeLabel:"Deve", eq:["0 nokta","1 deve"],
-    themeLines:["Deve! Dal'ın hiç noktası yok."], hint:"Harfe dokun. Deveye dokun!",
+  be:{ name:"Be", gen:"Be'nin", glyph:"ب", title:"Bebek Beşiğinin Be'si", sub:"bir nokta · altında",
+    path:BOWL, dots:[[150,226]], theme:"cradle", themeLabel:"Bebek beşiği", eq:["1 nokta", "1 bebek"],
+    themeLines:["Bebek uyuyor! Bir bebek, bir nokta."], hint:"Noktaya dokun. Beşiğe dokun!" },
+  te:{ name:"Te", gen:"Te'nin", glyph:"ت", title:"Terlik ve Telefonun Te'si", sub:"iki nokta · üstünde",
+    path:BOWL, dots:[[124,50],[176,50]], theme:"slippers", themeLabel:"Terlik", eq:["2 nokta", "2 terlik"],
+    themeLines:["Bir terlik", "İki terlik, iki nokta!"], hint:"Noktalara dokun. Terliklere dokun!" },
+  se:{ name:"Se", gen:"Se'nin", glyph:"ث", title:"Sepetin Se'si", sub:"üç nokta · üstünde",
+    path:BOWL, dots:[[150,26],[124,64],[176,64]], theme:"basket", themeLabel:"Sepet", eq:["3 nokta", "3 yumurta"],
+    themeLines:["Bir yumurta", "İki yumurta", "Üç yumurta, üç nokta!"], hint:"Noktalara dokun. Sepete dokun!" },
+  cim:{ name:"Cim", gen:"Cim'in", glyph:"ج", title:"Cevizin Ce'si", sub:"bir nokta · göbeğinde",
+    path:JIM, dots:[[142,172]], theme:"walnut", themeLabel:"Ceviz", eq:["1 nokta", "1 ceviz"],
+    themeLines:["Bir ceviz, bir nokta!"], hint:"Noktaya dokun. Cevize dokun!" },
+  ha:{ name:"Ha", gen:"Ha'nın", glyph:"ح", title:"Havucun Ha'sı", sub:"hiç noktası yok",
+    path:JIM, dots:[], theme:"carrot", themeLabel:"Havuç", eq:["0 nokta", "1 havuç"],
+    themeLines:["Havuç! Ha'nın hiç noktası yok."], hint:"Harfe dokun. Havuca dokun!" },
+  hi:{ name:"Hı", gen:"Hı'nın", glyph:"خ", title:"Hırkanın Hı'sı", sub:"bir nokta · üstünde",
+    path:JIM, dots:[[150,24]], theme:"cardigan", themeLabel:"Hırka", eq:["1 nokta", "1 düğme"],
+    themeLines:["Hırkanın bir düğmesi var, bir nokta!"], hint:"Noktaya dokun. Hırkaya dokun!" },
+  dal:{ name:"Dal", gen:"Dal'ın", glyph:"د", title:"Dedenin De'si", sub:"hiç noktası yok",
+    path:DAL, dots:[], theme:"grandpa", themeLabel:"Dede", eq:["0 nokta", "1 dede"],
+    themeLines:["Dede! De'nin hiç noktası yok."], hint:"Harfe dokun. Dedeye dokun!",
     write:"Yeşil noktadan başla: aşağı in, sonra sola çiz.", demo:"Aşağı in, sola çiz!" },
-  zel:{ name:"Zel", gen:"Zel'in", glyph:"ذ", title:"Zebranın Zel'i", sub:"bir nokta · üstünde",
-    path:DAL, dots:[[132,24]], theme:"zebra", themeLabel:"Zebra", eq:["1 nokta","1 zebra"],
-    themeLines:["Bir zebra, bir nokta!"], hint:"Noktaya dokun. Zebraya dokun!",
+  zel:{ name:"Zel", gen:"Zel'in", glyph:"ذ", title:"Zeytinin Ze'si", sub:"bir nokta · üstünde",
+    path:DAL, dots:[[132,24]], theme:"olive", themeLabel:"Zeytin", eq:["1 nokta", "1 zeytin"],
+    themeLines:["Bir zeytin, bir nokta!"], hint:"Noktaya dokun. Zeytine dokun!",
     write:"Yeşil noktadan başla: aşağı in, sola çiz. Sonra noktayı koy.", demo:"Aşağı in, sola çiz!" },
-  ra:{ name:"Ra", gen:"Ra'nın", glyph:"ر", title:"Rakunun Ra'sı", sub:"hiç noktası yok",
-    path:RA, dots:[], theme:"raccoon", themeLabel:"Rakun", eq:["0 nokta","1 rakun"],
-    themeLines:["Rakun! Ra'nın hiç noktası yok."], hint:"Harfe dokun. Rakuna dokun!",
+  ra:{ name:"Ra", gen:"Ra'nın", glyph:"ر", title:"Radyonun Ra'sı", sub:"hiç noktası yok",
+    path:RA, dots:[], theme:"radio", themeLabel:"Radyo", eq:["0 nokta", "1 radyo"],
+    themeLines:["Lay lay lom! Ra'nın hiç noktası yok."], hint:"Harfe dokun. Radyoya dokun!",
     write:"Yeşil noktadan başla, aşağı doğru kıvır.", demo:"Yukarıdan aşağı kıvır!" },
-  ze:{ name:"Ze", gen:"Ze'nin", glyph:"ز", title:"Zilin Ze'si", sub:"bir nokta · üstünde",
-    path:RA, dots:[[174,28]], theme:"bell", themeLabel:"Zil", eq:["1 nokta","1 zil"],
-    themeLines:["Çın çın! Bir zil, bir nokta!"], hint:"Noktaya dokun. Zile dokun!",
+  ze:{ name:"Ze", gen:"Ze'nin", glyph:"ز", title:"Zebranın Ze'si", sub:"bir nokta · üstünde",
+    path:RA, dots:[[174,28]], theme:"zebra", themeLabel:"Zebra", eq:["1 nokta", "1 zebra"],
+    themeLines:["Bir zebra, bir nokta!"], hint:"Noktaya dokun. Zebraya dokun!",
     write:"Yeşil noktadan başla, aşağı doğru kıvır. Sonra noktayı koy.", demo:"Yukarıdan aşağı kıvır!" },
-  sin:{ name:"Sin", gen:"Sin'in", glyph:"س", title:"Salyangozun Sin'i", sub:"üç diş · hiç noktası yok",
-    path:SIN, dots:[], theme:"snail", themeLabel:"Salyangoz", eq:["0 nokta","3 diş"],
-    themeLines:["Yavaş yavaş! Sin'in hiç noktası yok."], hint:"Harfe dokun. Salyangoza dokun!",
+  sin:{ name:"Sin", gen:"Sin'in", glyph:"س", title:"Serçenin Se'si", sub:"üç diş · hiç noktası yok",
+    path:SIN, dots:[], theme:"sparrowbird", themeLabel:"Serçe", eq:["0 nokta", "1 serçe"],
+    themeLines:["Cik cik! Sin'in hiç noktası yok."], hint:"Harfe dokun. Serçeye dokun!",
     write:"Yeşil noktadan başla: üç diş çiz, sonra çanağı çiz.", demo:"Diş, diş, diş, sonra çanak!" },
-  shin:{ name:"Şın", gen:"Şın'ın", glyph:"ش", title:"Şempanzenin Şın'ı", sub:"üç nokta · üstünde",
-    path:SIN, dots:[[220,26],[196,64],[244,64]], theme:"chimp", themeLabel:"Şempanze", eq:["3 nokta","3 muz"],
-    themeLines:["Bir muz","İki muz","Üç muz, üç nokta!"], hint:"Noktalara dokun. Muzlara dokun!",
+  shin:{ name:"Şın", gen:"Şın'ın", glyph:"ش", title:"Şekerin Şe'si", sub:"üç nokta · üstünde",
+    path:SIN, dots:[[220,26],[196,64],[244,64]], theme:"candy", themeLabel:"Şeker", eq:["3 nokta", "3 şeker"],
+    themeLines:["Bir şeker", "İki şeker", "Üç şeker, üç nokta!"], hint:"Noktalara dokun. Şekerlere dokun!",
     write:"Yeşil noktadan başla: üç diş çiz, sonra çanağı çiz. Sonra üç noktayı koy.", demo:"Diş, diş, diş, sonra çanak!" },
-  sad:{ name:"Sad", gen:"Sad'ın", glyph:"ص", title:"Sincabın Sad'ı", sub:"bir halka · hiç noktası yok",
-    path:SAD, dots:[], theme:"squirrel", themeLabel:"Sincap", eq:["0 nokta","1 sincap"],
-    themeLines:["Sincap! Sad'ın hiç noktası yok."], hint:"Harfe dokun. Sincaba dokun!",
+  sad:{ name:"Sad", gen:"Sad'ın", glyph:"ص", title:"Salyangozun Sa'sı", sub:"bir halka · hiç noktası yok",
+    path:SAD, dots:[], theme:"snail", themeLabel:"Salyangoz", eq:["0 nokta", "1 salyangoz"],
+    themeLines:["Yavaş yavaş! Sad'ın hiç noktası yok."], hint:"Harfe dokun. Salyangoza dokun!",
     write:"Yeşil noktadan başla: halkayı çiz, sonra çanağı çiz.", demo:"Halka, sonra çanak!" },
-  dad:{ name:"Dad", gen:"Dad'ın", glyph:"ض", title:"Dinozorun Dad'ı", sub:"bir nokta · üstünde",
-    path:SAD, dots:[[204,62]], theme:"dino", themeLabel:"Dinozor", eq:["1 nokta","1 dinozor"],
-    themeLines:["Bir dinozor, bir nokta!"], hint:"Noktaya dokun. Dinozora dokun!",
+  dad:{ name:"Dad", gen:"Dad'ın", glyph:"ض", title:"Davulun Da'sı", sub:"bir nokta · üstünde",
+    path:SAD, dots:[[204,62]], theme:"drum", themeLabel:"Davul", eq:["1 nokta", "1 davul"],
+    themeLines:["Dum dum! Bir davul, bir nokta!"], hint:"Noktaya dokun. Davula dokun!",
     write:"Yeşil noktadan başla: halkayı çiz, sonra çanağı çiz. Sonra noktayı koy.", demo:"Halka, sonra çanak!" },
-  ti:{ name:"Tı", gen:"Tı'nın", glyph:"ط", title:"Tırtılın Tı'sı", sub:"bir halka, bir çubuk · hiç noktası yok",
-    path:TI, dots:[], theme:"caterpillar", themeLabel:"Tırtıl", eq:["0 nokta","1 tırtıl"],
-    themeLines:["Tırtıl tırtıl! Tı'nın hiç noktası yok."], hint:"Harfe dokun. Tırtıla dokun!",
+  ti:{ name:"Tı", gen:"Tı'nın", glyph:"ط", title:"Tavşanın Ta'sı", sub:"bir halka, bir çubuk · hiç noktası yok",
+    path:TI, dots:[], theme:"rabbit", themeLabel:"Tavşan", eq:["0 nokta", "1 tavşan"],
+    themeLines:["Tavşan! Tı'nın hiç noktası yok."], hint:"Harfe dokun. Tavşana dokun!",
     write:"Yeşil noktadan başla: yukarıdan aşağı in, sonra halkayı çiz.", demo:"Aşağı in, halkayı çiz!" },
-  zi:{ name:"Zı", gen:"Zı'nın", glyph:"ظ", title:"Zürafanın Zı'sı", sub:"bir nokta · üstünde",
-    path:TI, dots:[[204,64]], theme:"giraffe", themeLabel:"Zürafa", eq:["1 nokta","1 zürafa"],
-    themeLines:["Bir zürafa, bir nokta!"], hint:"Noktaya dokun. Zürafaya dokun!",
+  zi:{ name:"Zı", gen:"Zı'nın", glyph:"ظ", title:"Zarfın Za'sı", sub:"bir nokta · üstünde",
+    path:TI, dots:[[204,64]], theme:"envelope", themeLabel:"Zarf", eq:["1 nokta", "1 zarf"],
+    themeLines:["Bir zarf, bir nokta!"], hint:"Noktaya dokun. Zarfa dokun!",
     write:"Yeşil noktadan başla: yukarıdan aşağı in, halkayı çiz. Sonra noktayı koy.", demo:"Aşağı in, halkayı çiz!" },
-  ayn:{ name:"Ayın", gen:"Ayın'ın", glyph:"ع", title:"Ayının Ayın'ı", sub:"küçük kıvrım, büyük çanak · hiç noktası yok",
-    path:AYN, dots:[], theme:"bear", themeLabel:"Ayı", eq:["0 nokta","1 ayı"],
-    themeLines:["Ayı! Ayın'ın hiç noktası yok."], hint:"Harfe dokun. Ayıya dokun!",
+  ayn:{ name:"Ayın", gen:"Ayın'ın", glyph:"ع", title:"Arabanın A'sı", sub:"küçük kıvrım, büyük çanak · hiç noktası yok",
+    path:AYN, dots:[], theme:"car", themeLabel:"Araba", eq:["0 nokta", "1 araba"],
+    themeLines:["Vın vın! Ayın'ın hiç noktası yok."], hint:"Harfe dokun. Arabaya dokun!",
     write:"Yeşil noktadan başla: küçük bir kıvrım, sonra büyük çanak.", demo:"Küçük kıvrım, büyük çanak!" },
   ghayn:{ name:"Ğayın", gen:"Ğayın'ın", glyph:"غ", title:"Geyiğin Ğayın'ı", sub:"bir nokta · üstünde",
     path:AYN, dots:[[156,22]], theme:"deer", themeLabel:"Geyik", eq:["1 nokta","1 geyik"],
     themeLines:["Bir geyik, bir nokta!"], hint:"Noktaya dokun. Geyiğe dokun!",
     write:"Yeşil noktadan başla: küçük bir kıvrım, sonra büyük çanak. Sonra noktayı koy.", demo:"Küçük kıvrım, büyük çanak!" },
-  fe:{ name:"Fe", gen:"Fe'nin", glyph:"ف", title:"Filin Fe'si", sub:"bir nokta · üstünde",
-    path:FE, dots:[[222,54]], theme:"elephant", themeLabel:"Fil", eq:["1 nokta","1 fil"],
-    themeLines:["Bir fil, bir nokta!"], hint:"Noktaya dokun. File dokun!",
+  fe:{ name:"Fe", gen:"Fe'nin", glyph:"ف", title:"Fenerin Fe'si", sub:"bir nokta · üstünde",
+    path:FE, dots:[[222,54]], theme:"lantern", themeLabel:"Fener", eq:["1 nokta", "1 fener"],
+    themeLines:["Bir fener, bir nokta!"], hint:"Noktaya dokun. Fenere dokun!",
     write:"Yeşil noktadan başla: halkayı çiz, sonra sola uzat. Sonra noktayı koy.", demo:"Halka, sonra uzun yol!" },
-  kaf:{ name:"Kaf", gen:"Kaf'ın", glyph:"ق", title:"Kurbağanın Kaf'ı", sub:"iki nokta · üstünde",
-    path:KAF, dots:[[196,52],[246,52]], theme:"frog", themeLabel:"Kurbağa", eq:["2 nokta","2 göz"],
-    themeLines:["Bir göz","İki göz, iki nokta!"], hint:"Noktalara dokun. Kurbağaya dokun!",
+  kaf:{ name:"Kaf", gen:"Kaf'ın", glyph:"ق", title:"Gamzenin Ga'sı", sub:"iki nokta · üstünde",
+    path:KAF, dots:[[196,52],[246,52]], theme:"dimples", themeLabel:"Gamze", eq:["2 nokta", "2 gamze"],
+    themeLines:["Bir gamze", "İki gamze, iki nokta!"], hint:"Noktalara dokun. Gamzelere dokun!",
     write:"Yeşil noktadan başla: halkayı çiz, sonra çanağı çiz. Sonra iki noktayı koy.", demo:"Halka, sonra çanak!" },
-  kef:{ name:"Kef", gen:"Kef'in", glyph:"ك", title:"Kedinin Kef'i", sub:"içinde küçük bir işaret · hiç noktası yok",
-    path:KEF, extra:KEFX, dots:[], theme:"cat", themeLabel:"Kedi", eq:["0 nokta","1 kedi"],
-    themeLines:["Miyav! Kef'in hiç noktası yok."], hint:"Harfe dokun. Kediye dokun!",
+  kef:{ name:"Kef", gen:"Kef'in", glyph:"ك", title:"Kelebeğin Ke'si", sub:"içinde küçük bir işaret · hiç noktası yok",
+    path:KEF, extra:KEFX, dots:[], theme:"butterfly", themeLabel:"Kelebek", eq:["0 nokta", "1 kelebek"],
+    themeLines:["Kelebek uçuyor! Kef'in hiç noktası yok."], hint:"Harfe dokun. Kelebeğe dokun!",
     write:"Yeşil noktadan başla: aşağı in, sola uzat. Sonra küçük işaretini çiz.", demo:"Aşağı in, sola uzat!" },
-  lam:{ name:"Lam", gen:"Lam'ın", glyph:"ل", title:"Leyleğin Lam'ı", sub:"uzun bir boy · hiç noktası yok",
-    path:LAM, dots:[], theme:"stork", themeLabel:"Leylek", eq:["0 nokta","1 leylek"],
+  lam:{ name:"Lam", gen:"Lam'ın", glyph:"ل", title:"Leyleğin Le'si", sub:"uzun bir boy · hiç noktası yok",
+    path:LAM, dots:[], theme:"stork", themeLabel:"Leylek", eq:["0 nokta", "1 leylek"],
     themeLines:["Leylek uzun boylu, Lam gibi!"], hint:"Harfe dokun. Leyleğe dokun!",
     write:"Yeşil noktadan başla: yukarıdan aşağı in, sonra çanağı çiz.", demo:"Aşağı in, çanağı çiz!" },
-  mim:{ name:"Mim", gen:"Mim'in", glyph:"م", title:"Martının Mim'i", sub:"küçük bir halka · hiç noktası yok",
-    path:MIM, dots:[], theme:"gull", themeLabel:"Martı", eq:["0 nokta","1 martı"],
-    themeLines:["Martı uçuyor! Mim'in hiç noktası yok."], hint:"Harfe dokun. Martıya dokun!",
+  mim:{ name:"Mim", gen:"Mim'in", glyph:"م", title:"Mendilin Me'si", sub:"küçük bir halka · hiç noktası yok",
+    path:MIM, dots:[], theme:"hanky", themeLabel:"Mendil", eq:["0 nokta", "1 mendil"],
+    themeLines:["Mendil! Mim'in hiç noktası yok."], hint:"Harfe dokun. Mendile dokun!",
     write:"Yeşil noktadan başla: küçük halkayı çiz, sonra aşağı in.", demo:"Halka, sonra aşağı!" },
-  nun:{ name:"Nun", gen:"Nun'un", glyph:"ن", title:"Narın Nun'u", sub:"bir nokta · üstünde",
-    path:NUN, dots:[[148,124]], theme:"pomegranate", themeLabel:"Nar", eq:["1 nokta","1 nar"],
-    themeLines:["Bir nar, bir nokta!"], hint:"Noktaya dokun. Nara dokun!",
+  nun:{ name:"Nun", gen:"Nun'un", glyph:"ن", title:"Nenenin Ne'si", sub:"bir nokta · üstünde",
+    path:NUN, dots:[[148,124]], theme:"grandma", themeLabel:"Nene", eq:["1 nokta", "1 nene"],
+    themeLines:["Bir nene, bir nokta!"], hint:"Noktaya dokun. Neneye dokun!",
     write:"Yeşil noktadan başla, sağdan sola çanağı çiz. Sonra noktayı koy.", demo:"Sağdan başla, çanağı çiz!" },
-  vav:{ name:"Vav", gen:"Vav'ın", glyph:"و", title:"Vapurun Vav'ı", sub:"küçük bir halka · hiç noktası yok",
-    path:VAV, dots:[], theme:"ferry", themeLabel:"Vapur", eq:["0 nokta","1 vapur"],
-    themeLines:["Düt düt! Vav'ın hiç noktası yok."], hint:"Harfe dokun. Vapura dokun!",
+  vav:{ name:"Vav", gen:"Vav'ın", glyph:"و", title:"Veterinerin Ve'si", sub:"küçük bir halka · hiç noktası yok",
+    path:VAV, dots:[], theme:"vet", themeLabel:"Veteriner", eq:["0 nokta", "1 veteriner"],
+    themeLines:["Veteriner! Vav'ın hiç noktası yok."], hint:"Harfe dokun. Veterinere dokun!",
     write:"Yeşil noktadan başla: küçük halkayı çiz, sonra aşağı kıvır.", demo:"Halka, sonra kıvır!" },
-  he:{ name:"He", gen:"He'nin", glyph:"ه", title:"Hindinin He'si", sub:"yuvarlak · hiç noktası yok",
-    path:HE, extra:HEX, dots:[], theme:"turkey", themeLabel:"Hindi", eq:["0 nokta","1 hindi"],
-    themeLines:["Glu glu! He'nin hiç noktası yok."], hint:"Harfe dokun. Hindiye dokun!",
+  he:{ name:"He", gen:"He'nin", glyph:"ه", title:"Helikopterin He'si", sub:"yuvarlak · hiç noktası yok",
+    path:HE, extra:HEX, dots:[], theme:"heli", themeLabel:"Helikopter", eq:["0 nokta", "1 helikopter"],
+    themeLines:["Pır pır! He'nin hiç noktası yok."], hint:"Harfe dokun. Helikoptere dokun!",
     write:"Yeşil noktadan başla: büyük halkayı çiz, sonra içine küçük halka.", demo:"Büyük halka, küçük halka!" },
-  la:{ name:"Lamelif", gen:"Lamelif'in", glyph:"لا", title:"Lamanın Lamelif'i", sub:"Lam ile Elif el ele · hiç noktası yok",
-    path:LA, extra:LAX, dots:[], theme:"llama", themeLabel:"Lama", eq:["0 nokta","Lam + Elif"],
-    themeLines:["Lama! Lam ile Elif el ele."], hint:"Harfe dokun. Lamaya dokun!",
+  la:{ name:"Lamelif", gen:"Lamelif'in", glyph:"لا", title:"Lalenin La'sı", sub:"Lam ile Elif el ele · hiç noktası yok",
+    path:LA, extra:LAX, dots:[], theme:"tulip", themeLabel:"Lale", eq:["0 nokta", "Lam + Elif"],
+    themeLines:["Lale! Lam ile Elif el ele."], hint:"Harfe dokun. Laleye dokun!",
     write:"Yeşil noktadan başla: sağdan aşağı in, sonra Elif'i çiz.", demo:"Lam, sonra Elif!" },
-  ye:{ name:"Ye", gen:"Ye'nin", glyph:"ي", title:"Yunusun Ye'si", sub:"iki nokta · altında",
-    path:YE, dots:[[104,224],[166,224]], theme:"dolphin", themeLabel:"Yunus", eq:["2 nokta","2 kabarcık"],
-    themeLines:["Bir kabarcık","İki kabarcık, iki nokta!"], hint:"Noktalara dokun. Kabarcıklara dokun!",
+  ye:{ name:"Ye", gen:"Ye'nin", glyph:"ي", title:"Yemeğin Ye'si", sub:"iki nokta · altında",
+    path:YE, dots:[[104,224],[166,224]], theme:"food", themeLabel:"Yemek", eq:["2 nokta", "2 köfte"],
+    themeLines:["Bir köfte", "İki köfte, iki nokta!"], hint:"Noktalara dokun. Köftelere dokun!",
     write:"Yeşil noktadan başla: kıvrıl, aşağı in, sola uzat. Sonra iki noktayı koy.", demo:"Kıvrıl, aşağı, sola!" }
 };
 const ORDER = ["elif","be","te","se","cim","ha","hi","dal","zel","ra","ze","sin","shin","sad","dad","ti","zi","ayn","ghayn","fe","kaf","kef","lam","mim","nun","vav","he","la","ye"];
@@ -375,9 +378,13 @@ const RIVALS = { elif:["be","te"], be:["te","se"], te:["be","se"], se:["be","te"
   ayn:["ghayn","cim"], ghayn:["ayn","hi"], fe:["kaf","ghayn"], kaf:["fe","te"],
   kef:["lam","dal"], lam:["kef","nun"], mim:["fe","lam"], nun:["be","te"],
   vav:["ra","mim"], he:["mim","vav"], la:["lam","elif"], ye:["be","nun"] };
+// Font letter shapes (Amiri) in the 300x250 box, and recorded letter sounds.
+const GLYPH = {"elif": {"body": "M146.1 38.4Q151.5 27.0 153.1 43.7L159.4 108.5Q167.4 195.6 155.7 218.2Q153.1 223.0 150.7 222.2Q148.0 221.4 148.3 209.5Q148.5 199.4 146.2 176.2Q143.8 152.9 139.0 117.0L133.4 72.9Q132.6 67.4 135.0 62.1Z", "dots": [], "dot": 24, "start": [151.5, 27.0]}, "be": {"body": "M44.1 121.8Q30.0 104.3 39.5 77.2Q41.5 71.7 45.2 65.8Q49.0 59.9 54.5 53.5Q58.5 49.2 61.4 52.1Q64.6 55.0 60.5 59.0Q50.2 70.0 51.9 79.5Q57.4 112.6 138.3 112.6Q172.6 112.6 201.0 106.4Q229.4 100.2 251.8 87.5Q249.3 76.6 239.2 68.0Q236.6 65.4 238.0 61.0L246.4 35.7Q249.0 27.6 255.3 37.4Q270.0 60.2 264.5 93.3Q261.6 109.4 252.1 115.5Q228.5 130.5 199.8 139.0Q171.2 147.5 137.2 149.2Q69.2 152.7 44.1 121.8Z", "dots": [[157.9, 200.8]], "dot": 43.2, "start": [249.0, 27.6]}, "te": {"body": "M44.1 173.4Q30.0 155.8 39.5 128.7Q41.5 123.3 45.2 117.4Q49.0 111.5 54.5 105.1Q58.5 100.8 61.4 103.7Q64.6 106.6 60.5 110.6Q50.2 121.5 51.9 131.1Q57.4 164.2 138.3 164.2Q172.6 164.2 201.0 158.0Q229.4 151.8 251.8 139.1Q249.3 128.2 239.2 119.5Q236.6 116.9 238.0 112.6L246.4 87.3Q249.0 79.2 255.3 89.0Q270.0 111.7 264.5 144.9Q261.6 161.0 252.1 167.1Q228.5 182.0 199.8 190.5Q171.2 199.0 137.2 200.8Q69.2 204.2 44.1 173.4Z", "dots": [[130.8, 70.5], [168.1, 70.5]], "dot": 49.6, "start": [249.0, 79.2]}, "se": {"body": "M44.1 189.5Q30.0 172.0 39.5 144.9Q41.5 139.4 45.2 133.5Q49.0 127.6 54.5 121.3Q58.5 116.9 61.4 119.8Q64.6 122.7 60.5 126.7Q50.2 137.7 51.9 147.2Q57.4 180.3 138.3 180.3Q172.6 180.3 201.0 174.1Q229.4 167.9 251.8 155.3Q249.3 144.3 239.2 135.7Q236.6 133.1 238.0 128.7L246.4 103.4Q249.0 95.3 255.3 105.1Q270.0 127.9 264.5 161.0Q261.6 177.1 252.1 183.2Q228.5 198.2 199.8 206.7Q171.2 215.2 137.2 216.9Q69.2 220.4 44.1 189.5Z", "dots": [[142.9, 51.2], [132.0, 86.5], [167.7, 86.5]], "dot": 49.8, "start": [249.0, 95.3]}};
+const SOUNDS = {"elif": "data:audio/mpeg;base64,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", "be": "data:audio/mpeg;base64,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qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpMQU1FMy4xMDCqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+1LEoYPAAAGkAAAAIAAANIAAAASqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/7UsShg8AAAaQAAAAgAAA0gAAABKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq", "te": "data:audio/mpeg;base64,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", "se": "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//tQwAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAqAAAjGQALCxERFxcXHR0jIykpKS8vNTU1OztBQUdHR01NU1NZWVlfX2VlZWtrcXF3d3d8fIKCiIiIjo6UlJSamqCgpqamrKyysrK4uL6+xMTEysrQ0NbW1tzc4uLi6Oju7vT09Pr6//8AAAAATGF2YzYwLjMxAAAAAAAAAAAAAAAAJAQVAAAAAAAAIxlkChegAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/7UMQAAAm9Fx00tAABgBHt/zBgAgAQKDIBCY0bwIwEwH46ze9/sZ7He/9Ee+IRKlEr///9K0//979P9K/5e9ESt3/9xcXsgFYNxe/+Hd3fhEPd7/+ESiwbgLh+wNw/Pv9APqiQ6Q6QqwzOzfbSVFkRkAJcZoUwMmovp6KQaQsPQ/hYh+XU9YLSCwcYhzDB5gGkCoSr6TRhxIcaEW3dOIc1JEorUfGd/97oKEAROiF4W1HFxVlJeCAo5wdFn4m8uE38PgVnuqh2f/6ELATZwEf/+1LEBoAMKTtd/POACWShqvzxlmBaC2nuP9PmUYjMdVYprMKHK0Tjp48oaFQjnkUMJoJhLMCY0AsSSg1OIGmkCbshZzz1556aHo1j7pahr19bt+cjc/J/yxNTFb/1EkmJQinf+n/YkamE1iJhmQipEgCAPJ+shTAqFwPUcyeVJfGdqMhhZXp9u1ZLM3yeBlHeKWoW+jSESOTC5qfgtKXElqiO9r/WICao3IyrNo//xECgOBWEA4ovOfqPcpwWfw+J/ZVCa7fSV8hgTyFgE6FSGf/7UsQHAAw9J1eMpOeBb6MrfYYVMGySBBAEHBEogBkhLHR8Ggq2Cp+Yy7S1MappReg8xE8eQrSODrHMvV7K2epzHY6ezkLT9WceJs/di57f/+fEogIBSLjR4eFyjGpSOCTySea5UlzsOALTbwyqbVaQBA25fjX4khEtFYi55IzYdh2EIuBU/AnEseP8QzBz2sadhv3sOQDVUXU/Eg6o5At51VJTs89be1KK/jxQWb8iMf/+o4OC4wciC4KX+0PnQmg/PiOtAezbIASgAdKC910I//tSxAYAS8khUYyNU0F1JGmw9h2orspR4DBEK4aVZDbl23cpo7GJfDV+mrSveFuUYqpsCcWUGngBIQouCI6qV/mchptT5+jfqVNIW5bnFGf/82GxwlD8oLlD4xvmEkQpQoKu78llukFREkAAQDkHwXNNn8dOTqVpYWdDUbLfmyn6l1MTD94729o9PPmVwdq6HWtZ/NUw1DnpYcRr1SrTb0VHe+h5M/5fVZz//woLQqTDwqD1ihommc8ihGg8VmvsPDxoSpUCHQAFQg7ASBXGsVD/+1LEBgAMCPtLLDypyW4eqrWDCfFC06ENPetvzqedMKNmkRZ+Lp5QkEGNEy/ZJHD2ovrLUrHzZfc9+hJKMkTExroRi5mmZEq30ZBJhQUKtSEMKqX/v53Awsgsyh5wDBsW47Z23vn8JMnQMckAAClINAlkRALWAojEkxIusM/jaNgrQU6N175iiKMGBAWSPa0Nb9dkzSaCeM7/s/rWf83SXUB17beQEp/kxaSDCGZ50n2/7+p6KiqoMD8m3m7xLUn/sAGM8SBfPYW/JmZg7yLy+f/7UsQGAAwBA2GsJKuJc6Eq5ZQKKQ7CVCOCQAloHJTFe2uBxsTajNNkglfIxPwhGP88iwDxgRGmYJsmleToOVBMWn+qGI7/pvGKPEztdBI6EVv7zN6aPQOB8SUCDCh0Ti0ciKVp3kGZmAAuAH8DHlGOjmaGRhQAiATKf9+XkgR3H/kNLRvxEXji8igceHh46ptD6LPLEYORWJveHHJSosKylBg7X7/pkN+X6gynK1inMX///zgg4ABhHEKhCWCG+wt3etH8jABbIBSrCoYKiOiY//tSxAWACxEDWUwkUQGIIasdhh15eyoJEcV5kwX5h1/qB2pRJ3ep3ejbLJY0NZQig1cU6dOI20A6Ay26aCL/AvIwvL7ogp//t9DGmeYAMP5VQhv//9Zrqo0ilGWHVHJGTkqgMACaJUR0ANEYzmAhIqAKB4xeYygdgoHL5OorD8uiUhUh34ZaaxlDOlY3X1os+8Mt1ggROfbbgXB6UO71y5sz950cLikUnFKnqellf+aj9eypLNPfNqaykihjCGf7QGVWnaoAAtwUBB7R4TRYBKT/+1LEBgAKSSNjrCRLgUEebfDxil5ZEGN4yq7A3aJ1ChgHIgyX0WOmFXERf58r1Z4H9Od0u8vyRjs+sgP/7/26kDFGOR2uxGcr//2cpiBFOtyv/qxpeXRwYZLaCUo2y2LcERRJ0QLCe5HD5SZPB3zJ+Asp+A6SOlvtCR3FlrasVISAkNStGCm8GCvM5jM//Wv76qchTsJCqwYjyK///o6FIDFgBkz1jfQNAKL6AC0gAJsLDMiSoMGrHQtqnNHWgcl7tTD5PlTRuOzjNMmrKX32///7UsQSgApA911MMLEBSx5s6PMKImfb61CwGl1cMUGVz2IIknuze8sJP///WkepTIzJxBikf//skscQPgUY53xnlgFeFBLbSwcgqjtDqKl2N2haJDCzIapOso5k0q2pZAv31n0v4yge4L9tznkrFtreCgoq///6oqWUSdjkcGIbe/9n3Z2dHMRxbqsNEFv+IHFxMt5CACwAAKMLihJHrZDqOq1diUebNP0kPyuQv7dyjld6Lj5Af8bL2UydqADoTtVBb3ckCt34whv/2/o6KinY//tSxB4AiiT3X0wYUQFHl2vphhT4k7s5mVf//+ilYMBCjyEiAX2ZccNKAF6QwcJcFBMyDorAOcumDApDUzCYgjYFuUITwFUwtPF0MH5vQYswoHbxbjZ1cYcMdnVjuKo3/0+uyPuVDtKcdUj0IxQEAfC4fJn73Af1gdwtF5b/eCMJAQkCLRAxzOoWJJFOnHIrSp4H1hwvMmScGovW9/F/OTlYGi1JY2U0SDGAVlsgEBlX//9XrRDoR0qpCr/+qyFrEHmQE79GEVl3c3/0jrs5IrX/+1LEKoAKZPVxR6RLuUkc7Wj0lToMUa2lA4BqWMXxfkAcLYbb44Gy7JQs2B9DqmJ36qSXQ3KaEYuTVRyb7cTUztuQDOw+rEqn/qiPdi3FyoIGNFWv/6UQrOPi5HUtJAFhnoMxkhUpJSRRlGtAsSKhpEQe0RHsUUNOERD9KXDYkQXaiTN7eOSZY0gLOxIyyuysvc4cD6GZpif/KpTqbc7lRkRiX//57s9Xag2zuM3ey3ZjCftJyZwAORAgowsNCM8HFJUlY21zBq8YeOYsUcWIi//7UsQ1gAohD3emFNPxTCFr6YWJsI/uC4Z0TVbrp+sY6BEeoueKKfSzYkxah8RAb/9bb4NTIZtwTnRgk9iv//VN2KilBo00jKij5PzLKQEcMABaBwqAQCLw0VQR1mcswau7ZDRAWbLCaqKIDQse9FaPaxZViBaNH+hlVzlMIIOMKpZCKz/9/6Ga9XPMe56Ov//5iklVh4WRbUSI2dRoVGEAdAAkgwVAdMqIEliNEgVeqlD0AQTJoJ+DonOUrdH6ZPNatT1MyeLnGADqvObL6tr0//tSxEGAClDzXUwwqYFDomtdhIogaR4P46Pikj///7c1yI5HIrL///oGVwakBmb/oPKJ/kVqAkAEADRFhZVYYbPBoLBWqKdQiAZLIG4RyMx23C2FYsorPK9/2a+FC2AYiLz7q8ZvdVx1WOvkNEx5v//RG6WR2R3sr///3Do4ymEwKJC//9Z0iAlJIJLTlCHg3jBB/CurY4VUsK5dl4fqR2uIbwVFhXCcUHsOzFZUcXGIaio49dzBcJnONkWdP//48D05J7fqYXYv9XEoxyQfN4P/+1LETYAKNPdY7KSxEU8XrGqecALg+oE1Ag6D6gQDFQAACUAG4AgVdy4Uy4AABqI1i35e8LagKxNNS1hTmjxbdmULrmWjsJQkD9JsFVCF2QlOm6Mh5aEoCCh9H6jWaKSr3oUJYWw01ahbBjyRmLOEsOhnS1denhqDx7YtjEVuvCTvgxpos+sxLwY28xmJIqRSJdlra8rVDrHp/863R65fO4T25pFtbq4hRocDG//HzuTe//+6jOnqpYAGBAASQOIyMSUVBbEFkwXmSfkTfTb2xf/7UsRYgBMpMVm5l4ABRw3rK7DAAKIvM+9NIwFlgETz1DTtJ+JqpShE6M9p/R78OUb5esv2O8HP+UP4wFj5sFv6kAUV1C1oLCQC/0ncKhkABCUBgJgXKYguxGGbGxIQjyi0ngz17H9icidiLtOS1forBxKap7k5X5PxK5T3IFWrGHkT3UsxsSrZQ/FDBvbqrhQv//8BwJ60IoyXr/5FtyA6JlnQaAAA1Af42kYgjHICmYEBh4DARQUTFyz6qb2OE8LkKrQlSxfC10Aj4WYcoJ2x//tSxEEDCrizUG0wtkH2oGlNqWdbdjlBZjllqCFUteSMWvwtUseo4lEXsvwLCrsYh6OFpL//+eNfWWjhfJ0yLSiyS5fck30FJ/00FmxODlkOI0c8RUBfjaaFHT3nQund/hjfAwF+agAAHGEizqV0wSaOdOTKcADFAldkK8WmAgwShJEEFU2VkTBUDcwRCkkwGSNM9rzruVArB1FLbMZ5ei23We0ELr3Uvf5nC6oxfZNGlv135bUsAxFZksoGmuqRUk2//+RpD1tmBrSSmBByYH7/+1LENQOSZQ1AbeZrwZuhKYWnniA+SI0yAEn//7kNEphYMOPEjBueBlwBAYAqGddRkAgQWKDkiczR3f+TEAoaN4DCBxH/MuHElJgABUMP4gjlaMDTIedNROql8ncPC2aP2V0N0rF1CXlw6X2YWtVkPQiEr122ubxkSi7WC/RSaL2mtgWAod//+gZFTYt+k42cKUf//8CIPBkqExpprfCMYA4v/+gADQHCKGa0SJgb4ghtK2ovNWZRKnNeLGBoBl7sx5FtfVmtHcc7mqeap45m4P/7UsQWAAxI81RspVZB3idsqPKyK1Vq8jc9DrNObsWI0C62JWZUz/zFPfMUWgCrCwSKQGGkZOhhjdz6Gf/oYYZd6kbghi4KEPlHegBaRQSZXOHofJUiAJU+y9FUfTOpm1TukpK7U10236FSuRGZzJGx6zI72UhQtw8jLn//ld6aO7QVQLVrI/wHhEMyiZFSFdxzXFy5+nzSZnr7v40uhMT1paepBGEZMw2r1DXHR9hylifpWazP6WjmjS71SxOwqeqC7gAaYMIkYBcgwPmRAkeY//tSxAcADAUFUm0k9kFyoau08xYgeGEABQh8oeYu8fYbksLZCwmAGcwt5692X52Ll6QTVlbT6xqg1mm2ZL1xcHR8K7abZsq+/+mdOeAGEtFMaUoQZHoZMaym+jmv//oY2Pjd7P/fD4AAUIIBNtSwhgBsEINEH0UhYx7H0nmM8mE4zOa0upIJaMDsIPtF3KQWVBZEYV6bSmTOLUakc2PUFIJKT/+RlER1ImyjwIFjAQ4sQQA6BId///0Ip8WUkQVyR/yftgCFABEaBghwSKq4fer/+1LEBoALNQFdVYWAAX2i60MzAAEGqxhjPHJencCTEjgOJx6Ai8Bdxub0ciWQ1E+Xldn17VYpVNXOKPOrvlnCba+v//ieJmD7e+/iKq5c1t8/////8MZN8cuc9W5VNhz8iTBlrwRaFikPE4HCYkEBxVu7k1YBbVxo/FhNxXBXKozqnNiiTxNDruai4TFkh9EGOkwLlKhmfMieXlApoPUTz/1+o1+kn7rNkl0md9XT9VJktZkxqbI/SSXRW1a/k6kKAAgQAGMnjQFi1ADlRlRhTf/7UsQIAAowc1tdh4ABYiEsNYSJaBgdYCI3YBl7TIJi0YhQ6VGNd9ZzpBzvGJ26Id8snml+s0pt7LR5PHxeXEfX1Ok4YDFCjixA7/kBOUcGIkFjgf/+kgIRAIoBWp8T6A18x57Y1WJaQ82HG86A8GzrAe4AiqKszX/Z9JSCAVkONd1ZFDRgW7lq//kdtSGBgAFVBiFCuOUYIUzMEz5//MyJdmhzihykKJCECon9/akCAARIEEcGeUJqFDJRVJacS25FGyZQJcgV6Kybc6xWpKGt//tSxBEACiDnWOwsUQFDF2wo9gj4rmMp5cLBqIDXledVBd50zy6IrXUev//VCsyd2MzSFVnY1C//1igeARZpIc4Wf+gAKjSDJS6Kg2zoEhUgqT/cAR9QPSkjoWj0ehIhFvLt5uXpf7xkK7euTukSHICHdB0MSb/9eYIOpFo6CkUcjgxQABnH/1mCbwkCYUBkFRKNT6pAFDQRGiuK4AGy8Wk3ZWlwZer6g4Vuj4hPleEhlQM7uuMe3b2+YaLvKu/79TLwwagR2JUxVf/yq/IxBZb/+1LEHgAKZQtfTDBJwVENax2HsKhVVEVrzHtr//9qMhs09So8ZXp6hDi6xwEgAESaJIVdREHsXgTEFORZNGxYQheRp2WRmh1BsI6bIkLe2zOPnAlA4/brVz6Y7DGhsO05geGfsEa0gkXB9AhEcXBEM7mcsSEgcJlgAQacGKH+XTUHQARQOFUApSMB1YmjC2OyuG3YdeDLE/HL1PIlvVLCaiH4lM0px4QCVDgpJkmYjigwJWYtzJ//9Gd0Up2LZlR4lo3+wcJwecFhODQJkAsE/f/7UsQoAAp8u1rsJFCBTR2s6PMKIitEa9KKWLEmNpQPgmDeEbBdnCf0iaqxqIvyBPqTbau0ZHixHLnISWfI435uvjfIcqlGNjenADEPb9PoUQBKrkJVznRFHPd7f/2UykDHHxIEDZIEHesHSKoANAABGwoPLXNFH1Iyvm1HJT0GC8sD+aJkR5ETCwfVKhqU6T3NYODGruVme6jByCTzgoU7P/7t3UUh3ViXIrKwQ7rKVv/9ZTyKRUCuEJVwwLJ4nAKkkA1OujIB6DLMIMQ5kLRZ//tSxDIAClj3XUwsSYFNoWvo8x4hSnK2rDReNGeKljWUx4LtU4ibrCsGLf72yX0t9KVj2vnHmsv/+aiGmrU+ZVWRWaujf/7ExCFDNT/xwaMeTaaM8U2FVQGtJB1RMC4uhAdOnw1qSUygCUy9DKuHoZ/sql1dUUppbTRxaeWJmuazq//W/tYm1luh2yVSlrf/QhMCoPAFi4JQIBDcQncPQJxsgKwk8qZ2KAC8oE2MGDEQndgjaVTylqDMZG/MzBzcaGzFIbjjYc4a71tVGnIJ6BL/+1LEPIAKGQ1tJhxz8U2hK6mDCiBA89Kttpd9aBJu/11N0/LRMqiWjoZuaZ0IZxSLb//dCrd7zox1mQcz2Y7GqgI8IAEkBYrAgBYENBYo2zKX8GYfisWBdEWE3FiEjmua7Z/epnOFJxM6+pvc7zEAiSVHH+n///kfmoZSNTJqp/Hop0BBr+5oPFA4GTowVO0UvvWANwoAbgXHhgyQCNZCawx5jA7B4XxsD9iKS1BLKgyN47tTHnNwRXTXL+xkdFssxDmIqMDi0//+5gTvcK7ZVP/7UsRIAApEwV1MMGfBRB8rqYYI+IDILRKOn//lVkiwzCiDj8L/iYzVAJgkARIKimHmruH/o/rNchPyWNfrwc7lNPyW2/z1SKTWyRboN6aZYeC7jd3+9R8nSGrvEhDSr/T+szUkS3VWR1Z//+yOtmOdDCCRlwa96gOAz5IRigmGkVlOx4yHWjflozeOx2Qw1yRymTwLHKOt9+r3FHE0jFFgpzu6WVjqQbFVulrf/+1V6FQr3o92ev//00gWFEUjSRx5I+lMiHaHiwJrZQoABCgQ//tSxFQACgT/W0wYUQFNIawpgpp43CsJSIClQaKC6GPNneIMF7SAQ6sMI0ETgZlO6yD37RwZeGpYQusZ3IVXRUCIVaJMn/393YQCd0OYk7pcjvk//1pOrPqVpzA2mM5BK0ajFksAFgzA0ZVGiBkZI8EhKZxJIVrxXJ9WpdE2c1DFK6SeXF4O6eaE1shP1Q52IljUnKYgZtqMRf76dw7AwiF1V9bhlIdn///KZVYWtnLRWBQgr1hmAFgAEVMjCqCSoMImodlQM7Z4UqehnFdBHpn/+1LEYAAKhQ9dTDBHwUag66mHiPhaMBhGJaeTVsbh4rD0wrl1E/N4VJoKDJdVxQ6H//v9/0o6KfPhyZ3GdH/WoMhQ2IgVAIKhMZ7VPjDYACEABpg0TwsVYw39r6BJrDRlGp9IyRLq+qcLJbJf3b6JNaPjw5e+ZUIgWRmVzqgNxwZDNM6N/6/sQglrkcKV3KxJIxwX/xUaEjwKAciLnzn1VQIYMBFkLwgAMw7RhDTK0haYIttaBOw6V0Ug4EwIbzwajter5VQhzQrnSRWJYGytR//7UsRrAAp0vVtMPGfBRheraYeI+Fsn9FTyowYZ2dL32MhUGSi//61eqFRrDlKZQgMgwbucoJekBKDQR20qJSOnipXBD2QtMhtf154EE5GIFjYTCMEyitYneyeZ1yr5tlwl05UniFdMpqP+73XmPGajkZ0Y6EIR3ZVt//oR6uZFcQpcVacJb6klVQApIBObBohBGB9BVg9WdCkicDdALuk2BdREYZnKnUa3LVnxKolJhGXlmfVaek2hlcHz+AnZ/6M3pKEW5wSoZVdc0Lf//3WO//tSxHYAClkJYUekSYFGH2vphgkw0JD0hcqkPJu4QrUAABAmIZWMEZhoaMOmq1sBkiQMe44GjZs9CsNBgIpGROOr6/tV/IyAvCbqzWO9pyLHkj67/2+kff//dHN3dHTlZ3VP//JSZZrsOR6UIDl1tKUAEogZgjSKcXSQbYS9CyVxN2gwR7OAnAalPTxMRAuy5gcrYebrFe0HGMycrLRDo7sIvnDKZk/aj9HcSyLuCrYqqqEqv/+8qoQgx0BI+RzIYcGLmWABKO0AHyAQnEuGIAn/+1LEgYAKROlfR6RRAUKfKyWWCXgJkAguIez1nI9tdEAUNxHwllY1D93xGJWWZbqASxzvc9xBxyMkiOt//261FHkVBNQ6TLCoLC/+sLkiLXgMTnwqnZqDjGzSAEYQC8MnSI5wA8dVIoKXg2NiTw8cOYe96q7tVmzMBo5zxL62bRgZUCNUM4z0uBlD0Lih5Cbf87bK0GQSVzrRiK5YoKMf+xj3oWTKjCgKrO+sQgAAYBuOSUCZQbCqCRREJU76okTd9pGTZ6064syxRJyml7TQbP/7UsSOAArhCWGsMEfBOpVr6PYVGDP7NtEPpDA023LNnU5MHkC8u6RtZlO36r+qEndEkM57bGFlZDP//xgQtXcoyCoXFELlDfrVAgAGUDRKgpVKg+UgWRiUtd5L2hgd/5bBEffhkT6szYQ5lyN2DWe6igvMiACrjs7j8P3s4dHqZL1teoMCf/b/IBGdbWRiOsj3K6t//pMVDKUyGVnRiIQgizG/7RFui38kAG2FRkJLXQAzlVTUg+oYZWXZuxjhb1klagE2KBZbIPGWMRYNFyAE//tSxJkACjy3WSygUQFkIGrlhYogS6Eitslw5pZgeya9L7d///f/9KJYHRjOIaHZxVxyoS/////9xDRFHo5Rp8OtmPA1mNk4sG6ZlRykpk+FxmtRDhvkj24pmTc80SahcB0TaNUTYSWbyhbZhvUXe0yJAbB9TNU2x6rSQisREjVq6lcV/9VfRCjXBiFVFZ3s5hFg84iz//+hjshSzRSPYXNHBsDJ2JQJCHgEF0YG+BxiGExJpM2VQe3fGD2w5N/kRCp7vLFlXG51yi7YaREhVn3/+1LEoYIL6Q1U7LBRCXkhqx2HoKi3OujvVOmyxOm0YYUif/rpIFIWiKR2NxRa3//3Orq6+t3dEYhAkxrrFjepCgAcIBFlK4lJlCl4BUjJmKNtDDl1IU+lO6DsxeKRNlqyZfVFxQJZXPjYYH59FVcOV21ElmGvFclK6f7eY5ghw5GuEOYx0uDIysv//lulVEA3K5FozuFRfZd0EA2ixJm1QAMBADbSwhsyfQfPrh0yjCHGOsOjEijVx2ZZfdqXorM/lFQRqJWCeLJJBUNJeliLlf/7UsSggotlB1QsLLERVSFqmZWKIolG1i3WVT/7E6PASO6oSrs2t3dLf/pOs15CFFuVSYMECRyylpfdQ+snlVIAAUAEACFgQOEDLEsjaNIQEw3rVGQgtmjjQHkoKe5Tt1ZK40Mz1XIHFk2ZOIB9IQxPl199ufrnPnJ8nMk8Db4wExCdG/5UUnMxBYwRiFFMCBkDh78GXBAeXSEyUY1/qQsAPCARKwaHgBNAwhlQwxCKhWe0h8msxBr7xPfEpfAUdWq/vkjjSLlVRSAUjVa2vXVW//tSxKYAC+krWUwgUQluJOqphAoha4spjooSxWN5+nuhgwsEKQqylJopVKX//8rKhjmCmKKDIACjwO/0pgDBKgyYtKTRDgzFJktSpi8gESUQghJ4UkYSDs6XEpogFvDlQzpRtkMKr0Z48dL5TSgxgwuWEOVMnSn//kfyU0cqVOKKGeH/////6XhtuijmAxokJ/9IAsIrsaIW9aRBPjl1aYOXG2sqaS6UMw9KoHo7Mpj2IoIQJyWK6qMWWtVEJurvbjjaHkfBnUxTfLELUbJXPDf/+1LEpoAMAL9TrLBRAWMfKqmECiClJs01XPnpD18////zSI3EokpGOpQqCm/BEcsEVBsOCsVjQWB0JBMAAieBCNkTBv84bszwphz6/4CCJmrFa7/rNMUKVR3/fwKIGKA7L7OV/+IqzRNNUuDXKmZbh//4KYLItubxBpMSl/WsxKHv//9DQOjWm9Kg6PdrVaVVaX///+B3UjHcH8dizjSwzKpdf////+V2+5x+H4Ohh6P1l//vGl//////d+L0O6e1Y5+GFampotILLUxBTUUzLv/7UsSoAAq0/1WsMGWBZaAqvrCABDEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tSxK6AE1UZV7mskBgAADSDgAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+1LEoYPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7UsShg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV"};
 for(const k of ORDER){
   const L=LETTERS[k]; L.key=k;
   L.start = L.path.match(/M\s*([\d.]+)[ ,]+([\d.]+)/).slice(1).map(Number);
+  if(GLYPH[k]){ L.g=GLYPH[k]; L.dots=L.g.dots; L.start=L.g.start; }
   const n=L.dots.length, dotTxt = n ? " Sonra "+(n===1?"noktayı":NUML[n]+" noktayı")+" koy." : "";
   if(!L.write) L.write = (L.path===JIM ? "Yeşil noktadan başla: sağa çiz, aşağı in, kıvır." : "Yeşil noktadan başla, sağdan sola çiz.") + dotTxt;
   if(!L.demo) L.demo = L.path===STRAIGHT ? "Yukarıdan aşağı, dümdüz!" : L.path===JIM ? "Sağa çiz, aşağı in, kıvır!" : "Sağdan başla, aşağı in, yukarı çık!";
@@ -397,10 +404,14 @@ function parsePath(d){
 }
 
 // ---------- shapes ----------
-function diamond(x,y,cls,extra){
-  return `<g class="${cls}" transform="translate(${x} ${y})" ${extra||""}><g class="anim"><rect x="-15" y="-15" width="30" height="30" rx="6" transform="rotate(45)" fill="#7b2458" stroke="#4c1236" stroke-width="3.5"/></g></g>`;
+const side = L => L.g ? Math.round(L.g.dot*0.55) : 30;
+const sq = (L,attrs) => { const a=side(L); return `<rect x="${-a/2}" y="${-a/2}" width="${a}" height="${a}" rx="${a/5}" transform="rotate(45)" ${attrs}/>`; };
+function diamond(x,y,cls,extra,L){
+  const a=L?side(L):30;
+  return `<g class="${cls}" transform="translate(${x} ${y})" ${extra||""}><g class="anim"><rect x="${-a/2}" y="${-a/2}" width="${a}" height="${a}" rx="${a/5}" transform="rotate(45)" fill="#7b2458" stroke="#4c1236" stroke-width="3.5"/></g></g>`;
 }
 function bodySVG(L){
+  if(L.g) return `<path d="${L.g.body}" fill="#7b2458" stroke="#4c1236" stroke-width="3.5" stroke-linejoin="round"/>`;
   const hi = L.path===STRAIGHT ? "M141 46 L141 150" : L.path===JIM ? "M100 156 C 84 196, 110 214, 150 214"
     : L.path===DAL ? "M130 64 C 156 88, 186 120, 188 150" : L.path===RA ? "M181 96 C 182 140, 160 180, 116 200" : L.path===VAV ? "M190 130 C 178 170, 146 196, 110 206" : L.path===HE ? "M204 112 C 214 150, 196 186, 160 198" : L.path===LA ? "M198 50 C 194 110, 176 160, 150 192" : L.path===YE ? "M192 118 C 210 136, 202 156, 168 162" : L.path===KEF ? "M196 56 L196 170" : L.path===LAM ? "M186 44 L186 140" : L.path===MIM ? "M138 166 L132 212" : L.path===NUN ? "M222 120 C 226 168, 192 194, 150 196" : L.path===AYN ? "M86 170 C 84 200, 120 214, 170 210" : L.path===FE ? "M200 154 C 160 164, 110 164, 70 150" : L.path===KAF ? "M230 162 C 214 194, 172 204, 128 202" : L.path===SAD ? "M54 192 C 84 204, 114 198, 124 172" : L.path===TI ? "M142 40 L142 124" : L.path===SIN ? "M178 160 C 162 190, 132 198, 100 196" : "M238 92 C 240 160, 130 190, 80 150";
   return `<path d="${L.path}" fill="none" stroke="#4c1236" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
@@ -408,7 +419,7 @@ function bodySVG(L){
           <path d="${hi}" fill="none" stroke="#a5467d" stroke-width="5" stroke-linecap="round" opacity=".6"/>
           ${L.extra ? `<path d="${L.extra}" fill="none" stroke="#4c1236" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="${L.extra}" fill="none" stroke="#7b2458" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>` : ""}`;
 }
-function letterSVG(L){ return bodySVG(L) + L.dots.map(([x,y])=>diamond(x,y,"static")).join(""); }
+function letterSVG(L){ return bodySVG(L) + L.dots.map(([x,y])=>diamond(x,y,"static","",L)).join(""); }
 
 const THEMES = {
   basket:`
@@ -955,6 +966,212 @@ THEMES.dolphin = `
   ${EYE(70,90,6)}
   <path d="M30 116 Q 44 124 56 118" stroke="#4a2a12" stroke-width="3" fill="none" stroke-linecap="round"/>
   <path d="M104 126 C 110 142, 126 146, 132 136" fill="#4f8fb8" ${ST}/>`;
+const SKIN="#f6c9a0";
+THEMES.cradle = SH(130,92) + `<g class="titem"><g class="egg-anim">
+  <path d="M36 198 C 80 236, 180 236, 224 198" stroke="#4a2a12" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <path d="M36 198 C 80 236, 180 236, 224 198" stroke="#9a6431" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <circle cx="108" cy="106" r="32" fill="${SKIN}" ${ST}/>
+  <path d="M88 84 C 96 70, 118 68, 128 80" stroke="#6b4226" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M94 106 q 6 5 12 0 M114 106 q 6 5 12 0" stroke="#4a2a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="96" cy="118" rx="7" ry="4.5" fill="#f3a0b0"/><ellipse cx="124" cy="118" rx="7" ry="4.5" fill="#f3a0b0"/>
+  <path d="M104 124 q 4 3 8 0" stroke="#4a2a12" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M48 124 C 52 206, 208 206, 212 124 Z" fill="#e5b169" ${ST}/>
+  <path d="M70 140 L 76 190 M100 146 L 102 200 M130 148 L 130 202 M160 146 L 158 200 M190 140 L 184 190" stroke="#b67a32" stroke-width="3"/>
+  <path d="M60 126 C 100 108, 190 108, 210 128 L 206 146 C 160 156, 100 156, 56 144 Z" fill="#9fd0e8" ${ST}/>
+  <path d="M74 136 l6 -6 l6 6 M120 134 l6 -6 l6 6 M166 136 l6 -6 l6 6" stroke="#fff" stroke-width="3" fill="none"/>
+</g></g>`;
+const SLIPPER=(x,y,r)=>`<g class="titem"><g class="egg-anim"><g transform="rotate(${r} ${x} ${y})">
+  <ellipse cx="${x}" cy="${y}" rx="28" ry="56" fill="#e0609e" ${ST}/>
+  <ellipse cx="${x}" cy="${y+4}" rx="18" ry="44" fill="#f7b4d2"/>
+  <path d="M${x-30} ${y-22} C ${x-26} ${y-50}, ${x+26} ${y-50}, ${x+30} ${y-22} L ${x+28} ${y-4} C ${x+12} ${y-12}, ${x-12} ${y-12}, ${x-28} ${y-4} Z" fill="#7b2458" ${ST}/>
+  <circle cx="${x}" cy="${y-34}" r="9" fill="#fffaf0" stroke="#4a2a12" stroke-width="3"/></g></g></g>`;
+THEMES.slippers = SH(110,70) + `
+  <rect x="178" y="30" width="54" height="94" rx="12" fill="#3a2313" ${ST}/><rect x="186" y="42" width="38" height="62" rx="4" fill="#9fd0e8"/>
+  <circle cx="205" cy="114" r="5" fill="#9a948f"/>
+  <path d="M196 56 h18 M196 68 h14 M196 80 h18" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+` + SLIPPER(78,164,-12) + SLIPPER(146,168,10);
+THEMES.walnut = SH(130,70) + `<g class="titem"><g class="egg-anim">
+  <ellipse cx="130" cy="126" rx="78" ry="90" fill="#b8742a" ${ST}/>
+  <path d="M130 38 C 120 80, 140 170, 130 214" stroke="#6b4226" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <g stroke="#8a5a34" stroke-width="4" fill="none" stroke-linecap="round"><path d="M74 90 C 90 84, 98 96, 110 90"/><path d="M150 84 C 164 92, 176 80, 188 92"/><path d="M68 170 C 84 160, 96 174, 108 166"/><path d="M152 168 C 166 176, 178 162, 192 172"/></g>
+  ${EYE(104,124,8)}${EYE(156,124,8)}
+  <path d="M116 150 Q 130 162 144 150" stroke="#4a2a12" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="88" cy="146" rx="10" ry="6" fill="#e58a6a" opacity=".8"/><ellipse cx="172" cy="146" rx="10" ry="6" fill="#e58a6a" opacity=".8"/>
+</g></g>`;
+THEMES.cardigan = `<g class="titem"><g class="egg-anim">
+  <path d="M74 56 L 108 44 C 116 66, 144 66, 152 44 L 186 56 L 232 128 L 206 146 L 188 118 L 188 222 L 72 222 L 72 118 L 54 146 L 28 128 Z" fill="#2b7d4f" ${ST}/>
+  <path d="M108 44 C 116 66, 144 66, 152 44 L 136 120 L 124 120 Z" fill="#fffaf0" ${ST}/>
+  <path d="M130 120 L 130 222" stroke="#4a2a12" stroke-width="4"/>
+  <path d="M72 206 L 188 206" stroke="#1f5c3a" stroke-width="10"/>
+  <path d="M206 146 L 232 128 M28 128 L 54 146" stroke="#1f5c3a" stroke-width="9" stroke-linecap="round"/>
+  <rect x="86" y="160" width="30" height="26" rx="5" fill="#1f5c3a" ${ST}/><rect x="144" y="160" width="30" height="26" rx="5" fill="#1f5c3a" ${ST}/>
+  <circle cx="130" cy="140" r="11" fill="#f2a516" stroke="#4a2a12" stroke-width="3.5"/>
+  <circle cx="127" cy="137" r="2" fill="#4a2a12"/><circle cx="133" cy="143" r="2" fill="#4a2a12"/>
+</g></g>`;
+THEMES.grandpa = `<g class="titem"><g class="egg-anim">
+  <path d="M40 236 C 44 190, 80 170, 130 170 C 180 170, 216 190, 220 236 Z" fill="#7a8fa0" ${ST}/>
+  <path d="M106 170 L 130 200 L 154 170" fill="#fffaf0" ${ST}/>
+  <circle cx="70" cy="104" r="14" fill="${SKIN}" ${ST}/><circle cx="190" cy="104" r="14" fill="${SKIN}" ${ST}/>
+  <circle cx="130" cy="100" r="62" fill="${SKIN}" ${ST}/>
+  <path d="M70 92 C 64 64, 80 56, 92 62 M190 92 C 196 64, 180 56, 168 62" stroke="#e9e4dc" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <circle cx="108" cy="96" r="15" fill="#fff" fill-opacity=".35" stroke="#4a2a12" stroke-width="4"/><circle cx="152" cy="96" r="15" fill="#fff" fill-opacity=".35" stroke="#4a2a12" stroke-width="4"/>
+  <path d="M123 96 L 137 96" stroke="#4a2a12" stroke-width="4"/>
+  ${EYE(108,96,5)}${EYE(152,96,5)}
+  <path d="M100 76 q 8 -6 16 0 M144 76 q 8 -6 16 0" stroke="#e9e4dc" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="130" cy="116" rx="9" ry="7" fill="#e8a888"/>
+  <path d="M100 132 C 112 122, 124 126, 130 132 C 136 126, 148 122, 160 132 C 150 142, 140 138, 130 136 C 120 138, 110 142, 100 132 Z" fill="#e9e4dc" stroke="#9a948f" stroke-width="2.5"/>
+  <path d="M116 148 Q 130 156 144 148" stroke="#4a2a12" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="92" cy="128" rx="9" ry="6" fill="#f3a0b0" opacity=".8"/><ellipse cx="168" cy="128" rx="9" ry="6" fill="#f3a0b0" opacity=".8"/>
+</g></g>`;
+THEMES.radio = SH(130,96) + `
+  <path d="M28 50 q 8 -10 16 0 l0 20 M26 70 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M220 34 l0 22 M218 56 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0" stroke="#7b2458" stroke-width="3" fill="#7b2458"/>
+  <g class="titem"><g class="egg-anim">
+    <path d="M176 84 L 214 22" stroke="#4a2a12" stroke-width="4" stroke-linecap="round"/><circle cx="214" cy="22" r="6" fill="#e3342f" stroke="#4a2a12" stroke-width="3"/>
+    <path d="M90 84 C 90 60, 170 60, 170 84" stroke="#4a2a12" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <rect x="36" y="82" width="188" height="132" rx="22" fill="#e07a1f" ${ST}/>
+    <circle cx="96" cy="148" r="44" fill="#6b4226" ${ST}/>
+    <circle cx="96" cy="148" r="30" fill="none" stroke="#8a5a34" stroke-width="5"/><circle cx="96" cy="148" r="14" fill="#8a5a34"/>
+    <rect x="152" y="104" width="56" height="34" rx="6" fill="#fff3d6" ${ST}/>
+    <path d="M160 128 L 200 128 M166 116 L 166 128 M180 112 L 180 128 M194 118 L 194 128" stroke="#4a2a12" stroke-width="2.5"/>
+    <path d="M186 106 L 186 136" stroke="#e3342f" stroke-width="3"/>
+    <circle cx="164" cy="172" r="13" fill="#f2a516" ${ST}/><circle cx="198" cy="172" r="13" fill="#f2a516" ${ST}/>
+  </g></g>`;
+THEMES.sparrowbird = `
+  <path d="M20 200 C 90 194, 170 196, 244 188" stroke="#6b4226" stroke-width="12" stroke-linecap="round"/>
+  <path d="M200 192 C 212 172, 232 170, 240 176 C 230 188, 214 194, 200 192 Z" fill="#5fae50" stroke="#2c5a26" stroke-width="3"/>
+  <g class="titem"><g class="egg-anim">
+    <path d="M118 182 L 112 198 M142 184 L 146 198" stroke="#e07a1f" stroke-width="5" stroke-linecap="round"/>
+    <path d="M78 150 L 30 150 L 42 130 L 22 118 L 84 124 Z" fill="#7a4a26" ${ST}/>
+    <ellipse cx="128" cy="144" rx="60" ry="46" fill="#a86a3c" ${ST}/>
+    <path d="M100 160 C 116 190, 160 188, 176 160 C 160 168, 120 168, 100 160 Z" fill="#f4ece0"/>
+    <path d="M92 126 C 110 108, 146 112, 150 140 C 132 150, 104 146, 92 126 Z" fill="#7a4a26" ${ST}/>
+    <circle cx="170" cy="96" r="38" fill="#a86a3c" ${ST}/>
+    <path d="M150 112 C 162 132, 186 132, 200 114" fill="#f4ece0" stroke="#4a2a12" stroke-width="3"/>
+    <path d="M144 80 C 156 62, 186 62, 196 78" stroke="#6b4226" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <circle cx="178" cy="92" r="9" fill="#fff" stroke="#4a2a12" stroke-width="2.5"/>${EYE(180,92,5.5)}
+    <path d="M204 96 L 230 104 L 204 112 Z" fill="#f2a516" ${ST}/>
+    <ellipse cx="166" cy="112" rx="7" ry="4.5" fill="#f3a0b0"/>
+  </g></g>`;
+const CANDY=(x,y,c,c2)=>`<g class="titem"><g class="egg-anim">
+  <path d="M${x-26} ${y} L ${x-52} ${y-18} L ${x-46} ${y} L ${x-52} ${y+18} Z M${x+26} ${y} L ${x+52} ${y-18} L ${x+46} ${y} L ${x+52} ${y+18} Z" fill="${c2}" ${ST}/>
+  <circle cx="${x}" cy="${y}" r="28" fill="${c}" ${ST}/>
+  <path d="M${x-16} ${y-18} C ${x+10} ${y-12}, ${x-10} ${y+12}, ${x+16} ${y+18}" stroke="#fffaf0" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/>
+</g></g>`;
+THEMES.candy = SH(130,90) + CANDY(130,62,"#e0609e","#f7b4d2") + CANDY(78,152,"#2b7d4f","#9fd88a") + CANDY(182,152,"#f2a516","#ffd98a");
+THEMES.envelope = SH(130,92) + `<g class="titem"><g class="egg-anim">
+  <rect x="34" y="62" width="192" height="132" rx="12" fill="#fffaf0" ${ST}/>
+  <path d="M38 190 L 110 128 M222 190 L 150 128" stroke="#c9b9a2" stroke-width="4"/>
+  <path d="M36 66 L 130 140 L 224 66" fill="#f4ece0" ${ST}/>
+  <rect x="178" y="76" width="32" height="38" rx="3" fill="#9fd0e8" stroke="#4a2a12" stroke-width="3" stroke-dasharray="4 3"/>
+  <path d="M186 102 l8 -12 l8 12 Z" fill="#2b7d4f"/>
+  <path d="M130 158 C 106 140, 112 120, 130 132 C 148 120, 154 140, 130 158 Z" fill="#e3342f" stroke="#4a2a12" stroke-width="3"/>
+</g></g>`;
+THEMES.car = SH(130,104) + `<g class="titem"><g class="egg-anim">
+  <path d="M26 176 L 26 140 C 26 128, 34 122, 46 120 L 76 116 L 104 76 C 108 70, 114 68, 122 68 L 176 68 C 186 68, 192 72, 198 80 L 222 116 C 234 118, 240 128, 240 140 L 240 176 Z" fill="#e3342f" ${ST}/>
+  <path d="M112 82 L 92 114 L 146 114 L 146 82 Z M158 82 L 158 114 L 210 114 L 190 82 Z" fill="#9fd0e8" ${ST}/>
+  <circle cx="72" cy="178" r="26" fill="#3a2313" ${ST}/><circle cx="72" cy="178" r="11" fill="#cfd8dc"/>
+  <circle cx="194" cy="178" r="26" fill="#3a2313" ${ST}/><circle cx="194" cy="178" r="11" fill="#cfd8dc"/>
+  <ellipse cx="232" cy="136" rx="7" ry="9" fill="#f7d34a" stroke="#4a2a12" stroke-width="3"/>
+  <path d="M30 150 L 44 150" stroke="#f2a516" stroke-width="6" stroke-linecap="round"/>
+  <path d="M150 128 L 166 128" stroke="#4a2a12" stroke-width="4" stroke-linecap="round"/>
+</g></g>`;
+THEMES.lantern = SH(130,60) + `<g class="titem"><g class="egg-anim">
+  <path d="M106 40 C 106 10, 154 10, 154 40" stroke="#4a2a12" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M88 64 L 130 36 L 172 64 Z" fill="#7b2458" ${ST}/>
+  <rect x="84" y="62" width="92" height="14" rx="4" fill="#4c1236" ${ST}/>
+  <path d="M90 76 L 170 76 L 162 186 L 98 186 Z" fill="#fff3c4" ${ST}/>
+  <ellipse cx="130" cy="140" rx="30" ry="36" fill="#ffd98a" opacity=".8"/>
+  <path d="M130 106 C 146 126, 146 150, 130 158 C 114 150, 114 126, 130 106 Z" fill="#f08a24" stroke="#c9500f" stroke-width="3"/>
+  <path d="M130 124 C 138 136, 138 148, 130 152 C 122 148, 122 136, 130 124 Z" fill="#f7d34a"/>
+  <path d="M110 76 L 108 186 M150 76 L 152 186" stroke="#4a2a12" stroke-width="3"/>
+  <rect x="84" y="184" width="92" height="22" rx="6" fill="#7b2458" ${ST}/>
+</g></g>`;
+const DIMPLE=(x,y)=>`<g class="titem"><g class="egg-anim"><path d="M${x-6} ${y-5} C ${x-8} ${y+5}, ${x+4} ${y+8}, ${x+6} ${y}" stroke="#b8603e" stroke-width="5" fill="none" stroke-linecap="round"/></g></g>`;
+THEMES.dimples = `
+  <path d="M50 236 C 54 196, 86 180, 130 180 C 174 180, 206 196, 210 236 Z" fill="#f2a516" ${ST}/>
+  <circle cx="54" cy="114" r="16" fill="${SKIN}" ${ST}/><circle cx="206" cy="114" r="16" fill="${SKIN}" ${ST}/>
+  <circle cx="130" cy="112" r="78" fill="${SKIN}" ${ST}/>
+  <path d="M54 100 C 52 40, 110 22, 150 34 C 190 42, 212 76, 206 104 C 196 84, 180 70, 160 66 C 146 80, 110 82, 92 72 C 76 80, 62 90, 54 100 Z" fill="#6b4226" ${ST}/>
+  <path d="M94 108 q 10 -10 20 0 M146 108 q 10 -10 20 0" stroke="#4a2a12" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M96 140 C 108 170, 152 170, 164 140 Z" fill="#fff" ${ST}/>
+  <path d="M106 154 C 118 162, 142 162, 154 154" fill="#e8706a"/>
+  <ellipse cx="84" cy="132" rx="12" ry="7" fill="#f3a0b0" opacity=".85"/><ellipse cx="176" cy="132" rx="12" ry="7" fill="#f3a0b0" opacity=".85"/>
+` + DIMPLE(84,152) + DIMPLE(176,152);
+THEMES.butterfly = `<g class="titem"><g class="egg-anim">
+  <path d="M122 44 C 116 26, 104 18, 96 20 M138 44 C 144 26, 156 18, 164 20" stroke="#4a2a12" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="96" cy="20" r="6" fill="#7b2458"/><circle cx="164" cy="20" r="6" fill="#7b2458"/>
+  <path d="M126 96 C 90 34, 24 40, 30 92 C 34 124, 90 130, 126 112 Z" fill="#e0609e" ${ST}/>
+  <path d="M134 96 C 170 34, 236 40, 230 92 C 226 124, 170 130, 134 112 Z" fill="#e0609e" ${ST}/>
+  <path d="M124 120 C 84 126, 50 160, 70 192 C 90 214, 120 180, 126 136 Z" fill="#f2a516" ${ST}/>
+  <path d="M136 120 C 176 126, 210 160, 190 192 C 170 214, 140 180, 134 136 Z" fill="#f2a516" ${ST}/>
+  <path d="M114 96 C 90 66, 54 66, 52 90 M146 96 C 170 66, 206 66, 208 90" stroke="#f7b4d2" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <ellipse cx="130" cy="120" rx="12" ry="70" fill="#7b2458" ${ST}/>
+  <circle cx="130" cy="54" r="15" fill="#7b2458" ${ST}/>
+  ${EYE(125,52,3.5)}${EYE(136,52,3.5)}
+</g></g>`;
+THEMES.hanky = `<g class="titem"><g class="egg-anim"><g transform="rotate(-8 130 124)">
+  <path d="M40 34 ${[0,1,2,3,4,5].map(i=>`q 15 -10 30 0`).join(" ")} ${[0,1,2,3,4,5].map(i=>`q 10 15 0 30`).join(" ")} ${[0,1,2,3,4,5].map(i=>`q -15 10 -30 0`).join(" ")} ${[0,1,2,3,4,5].map(i=>`q -10 -15 0 -30`).join(" ")} Z" fill="#fffaf0" stroke="#e0609e" stroke-width="4"/>
+  <rect x="56" y="50" width="148" height="148" rx="6" fill="none" stroke="#7b2458" stroke-width="3" stroke-dasharray="7 5"/>
+  <g transform="translate(130 124)">${[0,60,120,180,240,300].map(a=>`<ellipse cx="0" cy="-22" rx="11" ry="20" fill="#f7b4d2" stroke="#4a2a12" stroke-width="3" transform="rotate(${a})"/>`).join("")}<circle r="11" fill="#f2a516" stroke="#4a2a12" stroke-width="3"/></g>
+  <path d="M70 186 C 80 170, 96 168, 104 176 C 94 184, 82 188, 70 186 Z M190 70 C 180 86, 164 88, 156 80 C 166 72, 178 68, 190 70 Z" fill="#5fae50" stroke="#2c5a26" stroke-width="2.5"/>
+</g></g></g>`;
+THEMES.grandma = `<g class="titem"><g class="egg-anim">
+  <path d="M40 236 C 44 192, 80 172, 130 172 C 180 172, 216 192, 220 236 Z" fill="#7b2458" ${ST}/>
+  <path d="M100 176 C 112 196, 148 196, 160 176" stroke="#e0609e" stroke-width="6" fill="none"/>
+  <circle cx="130" cy="34" r="22" fill="#cfd8dc" ${ST}/>
+  <circle cx="130" cy="104" r="62" fill="${SKIN}" ${ST}/>
+  <path d="M68 104 C 60 50, 100 38, 130 40 C 160 38, 200 50, 192 104 C 182 80, 160 70, 130 72 C 100 70, 78 80, 68 104 Z" fill="#cfd8dc" ${ST}/>
+  <circle cx="108" cy="106" r="15" fill="#fff" fill-opacity=".35" stroke="#7b2458" stroke-width="4"/><circle cx="152" cy="106" r="15" fill="#fff" fill-opacity=".35" stroke="#7b2458" stroke-width="4"/>
+  <path d="M123 106 L 137 106" stroke="#7b2458" stroke-width="4"/>
+  ${EYE(108,106,5)}${EYE(152,106,5)}
+  <ellipse cx="130" cy="124" rx="7" ry="5.5" fill="#e8a888"/>
+  <path d="M114 140 Q 130 152 146 140" stroke="#4a2a12" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="92" cy="132" rx="10" ry="6" fill="#f3a0b0" opacity=".85"/><ellipse cx="168" cy="132" rx="10" ry="6" fill="#f3a0b0" opacity=".85"/>
+</g></g>`;
+THEMES.vet = `<g class="titem"><g class="egg-anim">
+  <path d="M36 236 C 40 190, 78 170, 130 170 C 182 170, 220 190, 224 236 Z" fill="#fffaf0" ${ST}/>
+  <path d="M110 172 L 130 214 L 150 172" fill="#9fd0e8" ${ST}/>
+  <path d="M130 214 L 130 236" stroke="#4a2a12" stroke-width="3"/>
+  <path d="M96 176 C 84 210, 100 226, 116 222" stroke="#5c5552" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="118" cy="222" r="9" fill="#cfd8dc" stroke="#4a2a12" stroke-width="3"/>
+  <g transform="translate(184 206)" fill="#e0609e"><circle r="7"/><circle cx="-9" cy="-10" r="4"/><circle cx="0" cy="-14" r="4"/><circle cx="9" cy="-10" r="4"/></g>
+  <circle cx="70" cy="102" r="14" fill="${SKIN}" ${ST}/><circle cx="190" cy="102" r="14" fill="${SKIN}" ${ST}/>
+  <circle cx="130" cy="100" r="60" fill="${SKIN}" ${ST}/>
+  <path d="M70 96 C 64 40, 196 40, 190 96 C 176 74, 150 64, 126 66 C 108 70, 86 80, 70 96 Z" fill="#3b2416" ${ST}/>
+  ${EYE(108,104,7)}${EYE(152,104,7)}
+  <path d="M112 132 Q 130 146 148 132" stroke="#4a2a12" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="92" cy="124" rx="10" ry="6" fill="#f3a0b0" opacity=".85"/><ellipse cx="168" cy="124" rx="10" ry="6" fill="#f3a0b0" opacity=".85"/>
+</g></g>`;
+THEMES.heli = SH(120,96) + `<g class="titem"><g class="egg-anim">
+  <path d="M30 40 L 210 40" stroke="#4a2a12" stroke-width="10" stroke-linecap="round"/><path d="M30 40 L 210 40" stroke="#9a948f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M120 40 L 120 70" stroke="#4a2a12" stroke-width="8"/>
+  <path d="M160 118 L 236 104 L 236 124 L 164 142 Z" fill="#f2a516" ${ST}/>
+  <circle cx="236" cy="104" r="16" fill="none" stroke="#9a948f" stroke-width="5"/>
+  <path d="M60 196 L 190 196 M84 170 L 76 196 M164 170 L 170 196" stroke="#4a2a12" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="114" cy="128" rx="74" ry="52" fill="#f2a516" ${ST}/>
+  <path d="M56 116 C 56 86, 92 76, 110 78 L 110 128 L 58 128 Z" fill="#9fd0e8" ${ST}/>
+  <path d="M80 160 L 150 160" stroke="#e07a1f" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="140" cy="118" r="10" fill="#9fd0e8" stroke="#4a2a12" stroke-width="3"/>
+</g></g>`;
+THEMES.tulip = SH(130,60) + `<g class="titem"><g class="egg-anim">
+  <path d="M130 228 C 128 180, 132 140, 130 110" stroke="#2c5a26" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <path d="M130 228 C 128 180, 132 140, 130 110" stroke="#5fae50" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M128 220 C 90 200, 72 160, 80 130 C 106 150, 122 180, 128 220 Z" fill="#5fae50" stroke="#2c5a26" stroke-width="3.5"/>
+  <path d="M132 214 C 170 196, 186 166, 182 140 C 158 156, 138 184, 132 214 Z" fill="#4f9a45" stroke="#2c5a26" stroke-width="3.5"/>
+  <path d="M90 60 C 92 110, 108 124, 130 124 C 152 124, 168 110, 170 60 L 150 80 L 130 46 L 110 80 Z" fill="#e3342f" ${ST}/>
+  <path d="M110 80 C 112 104, 120 116, 130 120 C 140 116, 148 104, 150 80" stroke="#b8202a" stroke-width="3" fill="none"/>
+  <path d="M100 74 C 100 92, 104 104, 112 112" stroke="#f58a8a" stroke-width="6" fill="none" stroke-linecap="round"/>
+</g></g>`;
+const KOFTE=(x,y)=>`<g class="titem"><g class="egg-anim"><ellipse cx="${x}" cy="${y}" rx="24" ry="18" fill="#8a4a26" ${ST}/><path d="M${x-12} ${y-6} q 6 -6 12 0 M${x+2} ${y+4} q 6 -6 12 0" stroke="#5a2a12" stroke-width="3" fill="none" stroke-linecap="round"/></g></g>`;
+THEMES.food = `
+  <path d="M110 40 C 100 30, 120 22, 110 10 M140 40 C 130 30, 150 22, 140 10" stroke="#c9b9a2" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="130" cy="170" rx="112" ry="44" fill="#fffaf0" ${ST}/>
+  <ellipse cx="130" cy="166" rx="86" ry="30" fill="none" stroke="#9fd0e8" stroke-width="5"/>
+  <path d="M70 150 C 74 90, 186 90, 190 150 C 160 162, 100 162, 70 150 Z" fill="#fff3d6" ${ST}/>
+  <g fill="#e9dcc0">${[[96,126],[118,110],[142,108],[164,124],[130,134],[106,144],[156,144]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="3"/>`).join("")}</g>
+  <path d="M132 100 C 140 86, 156 84, 162 92 C 152 96, 142 100, 132 100 Z" fill="#5fae50" stroke="#2c5a26" stroke-width="2.5"/>
+` + KOFTE(104,180) + KOFTE(156,182);
+
 const TAB_ICONS = {
   tanis:`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#f3d9e6"/><path d="M14.5 31 C 10.5 27.5, 9 22.5, 10.5 19.5 C 11.3 18, 13 18.3, 13.4 19.8 L 14 22 L 14 11.5 C 14 9.8 16.6 9.8 16.6 11.5 L 16.6 18.5 L 16.6 9.2 C 16.6 7.5 19.2 7.5 19.2 9.2 L 19.2 18.5 L 19.2 10 C 19.2 8.3 21.8 8.3 21.8 10 L 21.8 19 L 21.8 12.4 C 21.8 10.7 24.4 10.7 24.4 12.4 L 24.4 24 C 24.4 29 21 32.5 14.5 31 Z" fill="#7b2458"/><path d="M28 11 q 3 2.5 2.6 7 M30.5 8 q 4.6 3.6 4 10" stroke="#7b2458" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`,
   yerlestir:`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#f3d9e6"/><rect x="16" y="9" width="8" height="8" rx="1.5" transform="rotate(45 20 13)" fill="none" stroke="#7b2458" stroke-width="2" stroke-dasharray="2 2"/><path d="M20 33v-9m-4 4 4 4 4-4" stroke="#7b2458" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="rotate(180 20 28)"/></svg>`,
@@ -1020,7 +1237,7 @@ for(const [id,keys] of GROUPS){
     const L=LETTERS[k];
     const b=document.createElement("button"); b.className="lcard"; b.setAttribute("aria-label", L.title);
     b.innerHTML=`<span class="disc" lang="ar" dir="rtl" style="animation-delay:${i*.4}s">${L.glyph}</span><span class="nm">${L.name}</span><span class="tt">${L.title}</span>`;
-    b.addEventListener("click",()=>{ audio(); soft(); location.hash=k; });
+    b.addEventListener("click",()=>{ audio(); if(!playLetter(L)) soft(); location.hash=k; });
     box.appendChild(b);
   });
 }
@@ -1112,6 +1329,13 @@ function build3D(L){
   while(g.children.length){ const c=g.children.pop(); c.geometry&&c.geometry.dispose(); c.material&&c.material.dispose(); }
   T3.dots=[]; T3.rotY=0;
   const mat=()=>new THREE.MeshStandardMaterial({color:0x7b2458,roughness:.38,metalness:.06});
+  if(L.g && THREE.SVGLoader){
+    const data=new THREE.SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${L.g.body}"/></svg>`);
+    const shapes=[]; data.paths.forEach(p=>shapes.push(...THREE.SVGLoader.createShapes(p)));
+    const mm=mat(); mm.side=THREE.DoubleSide;
+    const body=new THREE.Mesh(new THREE.ExtrudeGeometry(shapes,{depth:14,bevelEnabled:true,bevelThickness:4,bevelSize:2.5,bevelSegments:3,curveSegments:18}),mm);
+    body.scale.set(1/50,-1/50,1/50); body.position.set(-3,2.5,-.2); body.userData.kind="body"; g.add(body);
+  } else {
   const R=.3, path=new THREE.CurvePath(), joints=[];
   parsePath(L.path).forEach(s=>{
     const P=s.p.map(([x,y])=>v3(x,y));
@@ -1127,8 +1351,10 @@ function build3D(L){
     const xt=new THREE.Mesh(new THREE.TubeGeometry(xp,60,r2,20,false),mat()); xt.userData.kind="body"; g.add(xt);
     [0,1].forEach(t=>{ const sp=new THREE.Mesh(new THREE.SphereGeometry(r2,20,14),mat()); sp.position.copy(xp.getPoint(t)); sp.userData.kind="body"; g.add(sp); });
   }
+  }
   L.dots.forEach(([x,y],i)=>{
-    const m=new THREE.Mesh(new THREE.BoxGeometry(.56,.56,.4),mat());
+    const ds=L.g ? side(L)/50 : .56;
+    const m=new THREE.Mesh(new THREE.BoxGeometry(ds,ds,.4),mat());
     m.rotation.z=Math.PI/4; m.position.copy(v3(x,y));
     m.userData={kind:"dot",i,baseY:m.position.y,hop:-1,done:false};
     g.add(m); T3.dots.push(m);
@@ -1152,7 +1378,7 @@ function reset3D(){ if(!T3) return; T3.dots.forEach(d=>{ d.userData.done=false; 
 // SVG fallback when WebGL is missing
 function buildFallback(L){
   const host=$("#stage3d");
-  host.innerHTML=`<svg viewBox="0 0 300 250"><g id="body1" class="tap">${bodySVG(L)}</g>${L.dots.map(([x,y],i)=>diamond(x,y,"dot tap",`data-i="${i}"`)).join("")}</svg>`;
+  host.innerHTML=`<svg viewBox="0 0 300 250"><g id="body1" class="tap">${bodySVG(L)}</g>${L.dots.map(([x,y],i)=>diamond(x,y,"dot tap",`data-i="${i}"`,L)).join("")}</svg>`;
   host.querySelector("#body1").addEventListener("click",tapName);
   host.querySelectorAll(".dot").forEach(d=>d.addEventListener("click",()=>countDot(+d.dataset.i)));
   $("#hint3d").hidden=true;
@@ -1183,11 +1409,24 @@ function countDot(i){
   if(n<total) setSay(say1,NUM[n-1]+"!");
   else { setSay(say1, `${NUM[n-1]}! ${L.gen} ${NUML[n]} noktası var.`, true); setTimeout(celebrate,300); }
 }
+let sndBufs={}, sndSrc=null;
+function playLetter(L){
+  if(muted || !SOUNDS[L.key]) return false;
+  const a=audio(); if(!a) return false;
+  const go=buf=>{ try{ if(sndSrc) sndSrc.stop(); }catch(e){} const s=a.createBufferSource(); s.buffer=buf; s.connect(a.destination); s.start(); sndSrc=s; };
+  if(sndBufs[L.key]){ go(sndBufs[L.key]); return true; }
+  try{
+    const bin=atob(SOUNDS[L.key].split(",")[1]), u8=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+    a.decodeAudioData(u8.buffer, buf=>{ sndBufs[L.key]=buf; go(buf); }, ()=>{});
+  }catch(e){ return false; }
+  return true;
+}
 function tapName(){
   audio();
   if(T3) T3.wig=performance.now(); else retrigger($("#stage3d svg"),"wiggle");
-  tone(392,.25,"triangle",0,.16,1.1);
   const L=cur;
+  if(!playLetter(L)) tone(392,.25,"triangle",0,.16,1.1);
   setSay(say1, L.dots.length ? "Bu "+L.name+"!" : `Bu ${L.name}! Hiç noktası yok.`);
 }
 onTap($("#themeSvg"),()=>{
@@ -1214,8 +1453,8 @@ function setupPlace(){
   const L2=$("#letter2");
   L2.innerHTML = bodySVG(L) + L.dots.map(([x,y],i)=>`
     <g class="slot tap" data-i="${i}" transform="translate(${x} ${y})">
-      <rect class="ghost" x="-15" y="-15" width="30" height="30" rx="6" transform="rotate(45)" fill="#fff" stroke="#7b2458" stroke-width="3" stroke-dasharray="5 4"/>
-      <g class="fill"><rect x="-15" y="-15" width="30" height="30" rx="6" transform="rotate(45)" fill="#7b2458" stroke="#4c1236" stroke-width="3.5"/></g>
+      ${sq(L,'class="ghost" fill="#fff" stroke="#7b2458" stroke-width="3" stroke-dasharray="5 4"')}
+      <g class="fill">${sq(L,'fill="#7b2458" stroke="#4c1236" stroke-width="3.5"')}</g>
     </g>`).join("");
   L2.querySelectorAll(".slot").forEach(s=>s.addEventListener("click",placeNext));
   const tray=$("#tray"); tray.innerHTML="";
@@ -1288,11 +1527,12 @@ const cv=$("#canvas"), ctx=cv.getContext("2d");
 let strokes=[], drawing=null;
 function setupWrite(){
   const L=cur;
-  const full = L.path + (L.extra ? " "+L.extra : "");
+  const full = L.g ? "M0 0" : L.path + (L.extra ? " "+L.extra : "");
   ["#guide","#guideLine","#demoPath"].forEach(s=>$(s).setAttribute("d",full));
+  ["#guideGlyph","#demoGlyph"].forEach(s=>$(s).setAttribute("d", L.g ? L.g.body : "M0 0"));
   $("#startDot").setAttribute("cx",L.start[0]); $("#startDot").setAttribute("cy",L.start[1]);
-  $("#guideDots").innerHTML = L.dots.map(([x,y])=>`<rect x="${x-15}" y="${y-15}" width="30" height="30" rx="6" transform="rotate(45 ${x} ${y})" fill="#fbeef5" stroke="#c98cab" stroke-width="2.5" stroke-dasharray="4 4"/>`).join("");
-  $("#demoDots").innerHTML = L.dots.map(([x,y])=>`<g class="slot" transform="translate(${x} ${y})"><g class="fill"><rect x="-15" y="-15" width="30" height="30" rx="6" transform="rotate(45)" fill="#7b2458"/></g></g>`).join("");
+  $("#guideDots").innerHTML = L.dots.map(([x,y])=>`<g transform="translate(${x} ${y})">${sq(L,'fill="#fbeef5" stroke="#c98cab" stroke-width="2.5" stroke-dasharray="4 4"')}</g>`).join("");
+  $("#demoDots").innerHTML = L.dots.map(([x,y])=>`<g class="slot" transform="translate(${x} ${y})"><g class="fill">${sq(L,'fill="#7b2458"')}</g></g>`).join("");
   $("#demoLayer").style.opacity=0;
   strokes=[]; redraw();
   setSay($("#say4"),`Parmağınla ${L.name} yaz!`);
@@ -1327,6 +1567,14 @@ $("#demo").addEventListener("click",()=>{
   p.style.transition="none"; p.style.strokeDasharray=len; p.style.strokeDashoffset=len;
   layer.style.opacity=1; void p.getBoundingClientRect();
   p.style.transition="stroke-dashoffset 2s ease-in-out"; p.style.strokeDashoffset=0;
+  if(L.g){
+    const r=$("#revealRect"), t0=performance.now(), down=L.key==="elif";
+    const step=now=>{ const k=Math.min(1,(now-t0)/2000), e=k<.5?2*k*k:1-(-2*k+2)**2/2;
+      if(down){ r.setAttribute("x",0); r.setAttribute("y",0); r.setAttribute("width",300); r.setAttribute("height",250*e); }
+      else { r.setAttribute("x",300*(1-e)); r.setAttribute("y",0); r.setAttribute("width",300*e); r.setAttribute("height",250); }
+      if(k<1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
   setSay(s4,L.demo);
   layer.querySelectorAll(".slot").forEach((s,i)=>demoTimers.push(setTimeout(()=>{
     s.classList.add("on"); pop(i);
@@ -1369,5 +1617,3 @@ route();
 </script>
 </body>
 </html>
-
-</body></html>
